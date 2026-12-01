@@ -1,0 +1,218 @@
+/* Moving color washes sit between the expedition image and its text. */
+.hero-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 46% 40%, #0b172333, transparent 65%);
+}
+.hero-aurora::before,
+.hero-aurora::after {
+  content: "";
+  position: absolute;
+  inset: -28%;
+  background: radial-gradient(ellipse at 28% 32%, #476bff70, transparent 30%),
+              radial-gradient(ellipse at 74% 46%, #bd62e957, transparent 34%),
+              radial-gradient(ellipse at 48% 63%, #22b4a852, transparent 33%);
+  mix-blend-mode: screen;
+  animation: aurora-drift 17s ease-in-out infinite alternate;
+}
+.hero-aurora::after {
+  transform: rotate(20deg);
+  opacity: 0.45;
+  animation-direction: alternate-reverse;
+  animation-duration: 23s;
+}
+@keyframes aurora-drift {
+  from { transform: translate3d(-5%, -3%, 0) rotate(-9deg); }
+  to { transform: translate3d(8%, 7%, 0) rotate(13deg); }
+}
+
+.portfolio-finale {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: start center;
+  overflow: hidden;
+  min-height: clamp(29rem, 52vw, 48rem);
+  padding: clamp(3rem, 9vw, 7rem) 1rem 10rem;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 100%, #8e52e2 0%, #804b69 22%, #694a32 42%, #211822 67%, #0a0a0a 91%);
+}
+.portfolio-finale::before {
+  content: "";
+  position: absolute;
+  inset: 0 max(1rem, calc((100% - 76rem) / 2));
+  border-inline: 1px solid #f1daff1a;
+  pointer-events: none;
+}
+.portfolio-finale::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#0a0a0a, transparent 42%, transparent 90%, #120d16);
+  pointer-events: none;
+}
+.light-field {
+  position: absolute;
+  z-index: -2;
+  inset: auto 0 0;
+  width: 100%;
+  height: 85%;
+  mask-image: linear-gradient(transparent, #000 5%);
+  pointer-events: none;
+}
+.finale-content { max-width: 38rem; }
+.finale-content h2 {
+  margin: 0;
+  color: #fff5e9;
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.finale-content p {
+  margin: 1rem auto 1.5rem;
+  max-width: 28rem;
+  color: #eee0eb;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.finale-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid #ffe2fc6b;
+  border-radius: 999px;
+  background: #21152e;
+  color: #fff;
+}
+.finale-cta:hover { background: #422657; }
+.finale-cta:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.portfolio-footer { background: #120d16; }
+
+.contact-panel { max-width: 42rem; margin-inline: auto; }
+.contact-panel .contact-channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.contact-panel .contact-channel { min-width: 0; }
+.contact-panel .channel-value { overflow-wrap: anywhere; }
+.portfolio-nav { overflow-x: auto; }
+.nav-container { width: max-content; min-width: min(100%, 42rem); margin-inline: auto; }
+@media (max-width: 700px), (max-height: 650px) {
+  .hero-section { min-height: 100svh; height: auto; padding: 2.75rem 1rem 4rem; }
+  .hero-actions { flex-wrap: wrap; justify-content: center; }
+  .scroll-down-hint { display: none; }
+}
+@media (max-width: 420px) {
+  .content-display-area { padding-inline: 1rem; }
+  .portfolio-finale { min-height: 31rem; }
+  .light-field { height: 69%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-aurora::before, .hero-aurora::after, .hire-button::after { animation: none; }
+}
+
+
+.profile-image-container {
+  isolation: isolate;
+}
+.profile-image-container .profile-glow {
+  inset: -24%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 32% 40%, #64e5f489, transparent 46%),
+    radial-gradient(ellipse at 69% 56%, #aa68fd8e, transparent 53%),
+    radial-gradient(ellipse at 50% 76%, #ffca6a57, transparent 46%);
+  filter: blur(20px);
+  animation: portrait-nebula 9s ease-in-out infinite alternate;
+}
+.portrait-orbits {
+  position: absolute;
+  z-index: 1;
+  inset: -11%;
+  pointer-events: none;
+}
+.portrait-orbits i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.portrait-orbits i:nth-child(1) {
+  inset: 4%;
+  background: conic-gradient(from 30deg, transparent 5%, #91f5ef 19%, transparent 34%, transparent 53%, #e1a3ff 69%, transparent 86%);
+  mask-image: radial-gradient(circle, transparent 68%, #000 69.2% 70%, transparent 71%);
+  animation: portrait-orbit 12s linear infinite;
+}
+.portrait-orbits i:nth-child(2) {
+  border: 1px solid #cbabff30;
+  border-top-color: #e5feff9c;
+  border-bottom-color: #f8bf9660;
+  transform: rotate(-26deg) scaleY(0.82);
+  animation: portrait-arc 13s ease-in-out infinite alternate;
+}
+.portrait-orbits i:nth-child(3) {
+  inset: -5%;
+  background: radial-gradient(circle at 50% 2%, #fff 0 1px, #a9f9eb 1.5px 2px, #71e7fa56 3px, transparent 7px),
+    radial-gradient(circle at 12% 82%, #fff1d9 0 1px, #f3bd81 1.5px 2px, #f5b55f50 3px, transparent 7px);
+  animation: portrait-orbit 19s linear infinite reverse;
+}
+@keyframes portrait-orbit { to { transform: rotate(360deg); } }
+@keyframes portrait-arc {
+  from { transform: rotate(-26deg) scaleY(0.82); }
+  to { transform: rotate(31deg) scaleY(0.93); }
+}
+@keyframes portrait-nebula {
+  from { transform: rotate(-18deg) scale(0.9); opacity: 0.73; }
+  to { transform: rotate(26deg) scale(1.12); opacity: 1; }
+}
+
+.profile-image-container .hire-button {
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 44px;
+  gap: 0.55rem;
+  color: #fff7e8;
+  border: 1px solid #e5b879ce;
+  background: linear-gradient(135deg, #30201f, #1c1528 70%);
+  box-shadow: 0 5px 18px #050409c9, inset 0 1px #ffe4a52b, 0 0 15px #f2ab6c39;
+  transition: border-color 260ms ease, box-shadow 260ms ease, color 260ms ease;
+}
+.profile-image-container .hire-button::after {
+  inset: 0;
+  z-index: -1;
+  border: 0;
+  border-radius: inherit;
+  background: linear-gradient(112deg, transparent 17%, #ffd89344 43%, #fdf2d59e 50%, #e9a7ff42 63%, transparent 83%);
+  transform: translateX(-120%);
+  animation: none;
+}
+.profile-image-container .hire-button:is(:hover, :focus-visible) {
+  color: #fffaf1;
+  border-color: #ffe2aa;
+  box-shadow: 0 6px 18px #050409c0, inset 0 0 18px #ffbf603d, 0 0 25px #f5a86c90;
+}
+.profile-image-container .hire-button:is(:hover, :focus-visible)::after {
+  animation: hire-button-sheen 700ms ease-out both;
+}
+.hire-button-mark {
+  color: #ffd58d;
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.3, 1.5), color 240ms ease;
+}
+.hire-button:is(:hover, :focus-visible) .hire-button-mark {
+  transform: rotate(70deg) scale(1.25);
+  color: #fff;
+}
+@keyframes hire-button-sheen { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) {
+  .profile-image-container .profile-glow,
+  .portrait-orbits i:nth-child(n),
+  .profile-image-container .hire-button:is(:hover, :focus-visible)::after { animation: none; }
+  .hire-button-mark,
+  .profile-image-container .hire-button { transition: none; }
+  .hire-button:is(:hover, :focus-visible) .hire-button-mark { transform: none; }
+}

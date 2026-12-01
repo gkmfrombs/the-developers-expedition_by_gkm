@@ -10,8 +10,7 @@ function ExperiencePanel() {
   return (
     <div className="experience-timeline">
       <p className="experience-intro">
-        The trail of the expedition — roles, responsibilities,
-        and territories explored along the journey.
+        Internships and applied work in software development and data analytics.
       </p>
 
       <div className="timeline-trail">
@@ -56,6 +55,12 @@ function ExperiencePanel() {
               <p className="timeline-description">
                 {entry.description}
               </p>
+
+              {entry.certificate && (
+                <a className="resume-download" href={entry.certificate} target="_blank" rel="noreferrer">
+                  View completion letter <span aria-hidden="true">↗</span>
+                </a>
+              )}
 
               {/* Highlights */}
               <ul className="timeline-highlights">

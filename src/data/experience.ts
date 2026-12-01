@@ -1,3 +1,5 @@
+import { FIZMAA_CERTIFICATE_PDF } from "./certificates";
+
 export interface ExperienceEntry {
   id: string;
   number: string;
@@ -5,6 +7,7 @@ export interface ExperienceEntry {
   organization?: string;
   period?: string;
   location?: string;
+  certificate?: string;
   description: string;
   highlights: string[];
   techUsed?: string[];
@@ -14,17 +17,18 @@ const experience: ExperienceEntry[] = [
   {
     id: "fizmaa-fullstack",
     number: "01",
-    role: "Full Stack Software Development Intern",
+    role: "Full Stack Development Intern",
     organization: "Fizmaa",
-    period: "Present",
+    period: "1 July – 1 October 2026",
+    certificate: FIZMAA_CERTIFICATE_PDF,
     location: "Remote",
     description:
-      "Building FizMaa Cashless, an NFC payment ecosystem for live events that keeps processing checkouts even when the venue loses connectivity.",
+      "Worked on FizMaa Cashless, an NFC payment ecosystem for live events that keeps processing checkouts even when the venue loses connectivity.",
     highlights: [
-      "Developing a high-performance NFC payment ecosystem capable of offline checkouts over local edge networks",
-      "Building a cross-platform companion app and Android POS terminal in React Native for fast, offline-capable transactions",
-      "Architecting scalable FastAPI and PostgreSQL services with real-time async sync between event edge servers and the cloud",
-      "Designing a real-time admin dashboard in Next.js with WebSockets to monitor transaction velocity and event analytics",
+      "Developed a NFC payment ecosystem capable of offline checkouts over local edge networks",
+      "Built a cross-platform companion app and Android POS terminal in React Native for fast, offline-capable transactions",
+      "Worked on FastAPI and PostgreSQL services with real-time async sync between event edge servers and the cloud",
+      "Designed a real-time admin dashboard in Next.js with WebSockets to monitor transaction velocity and event analytics",
     ],
     techUsed: [
       "React Native",

@@ -107,6 +107,7 @@ function CertificatesPanel() {
   const open = (cert: CertificateData) =>
     setFocused({
       image: cert.image,
+      downloadHref: cert.pdf,
       title: cert.title,
       subtitle: `${cert.issuer} · ${cert.date}`,
     });

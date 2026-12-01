@@ -1,14 +1,9 @@
 import { CONTACT_CHANNELS } from "../../data/contact";
 
-/**
- * ContactPanel — the plain, always-readable contact channels.
- *
- * Shown as the fallback view once the fisherman story is closed,
- * so the details stay reachable without replaying the animation.
- */
-function ContactPanel() {
+function ContactPanel({ headingId = "contact-heading" }: { headingId?: string }) {
   return (
-    <>
+    <section className="contact-panel" aria-labelledby={headingId}>
+      <h2 id={headingId}>Get in touch</h2>
       <p className="contact-tagline">
         Have a project, opportunity, or idea? Send a message
         and let's build something useful together.
@@ -32,7 +27,7 @@ function ContactPanel() {
           </a>
         ))}
       </div>
-    </>
+    </section>
   );
 }
 

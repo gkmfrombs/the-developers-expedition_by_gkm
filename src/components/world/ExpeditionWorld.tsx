@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import useMotionPreference from "../ui/useMotionPreference";
 import Interactive3DButton from "../ui/Interactive3DButton";
 import AboutPanel from "../panels/AboutPanel";
 import ProjectsPanel from "../panels/ProjectsPanel";
@@ -7,7 +8,13 @@ import SkillsPanel from "../panels/SkillsPanel";
 import ExperiencePanel from "../panels/ExperiencePanel";
 import CertificatesPanel from "../panels/CertificatesPanel";
 import ResumePanel from "../panels/ResumePanel";
+import GithubPanel from "../panels/GithubPanel";
+import ContactPanel from "../panels/ContactPanel";
 import ContactCatch from "../panels/ContactCatch";
+import LightField from "./LightField";
+import Stardust from "./Stardust";
+import "./portfolio-effects.css";
+import "./section-cards.css";
 
 const ROLES = [
   "Software Developer",
@@ -17,70 +24,88 @@ const ROLES = [
 ];
 
 const SECTIONS = [
-  { id: "about", label: "ABOUT", icon: "👤", Component: AboutPanel },
-  { id: "projects", label: "PROJECTS", icon: "🚀", Component: ProjectsPanel },
-  { id: "skills", label: "SKILLS", icon: "⚡", Component: SkillsPanel },
-  { id: "experience", label: "EXPERIENCE", icon: "💼", Component: ExperiencePanel },
-  { id: "certificates", label: "CERTIFICATES", icon: "🎓", Component: CertificatesPanel },
-  { id: "resume", label: "RESUME", icon: "📄", Component: ResumePanel },
-  { id: "contact", label: "CONTACT", icon: "📫", Component: ContactCatch },
-];
+  { id: "about", label: "About", Component: AboutPanel },
+  { id: "projects", label: "Projects", Component: ProjectsPanel },
+  { id: "skills", label: "Skills", Component: SkillsPanel },
+  { id: "experience", label: "Experience", Component: ExperiencePanel },
+  { id: "certificates", label: "Certificates", Component: CertificatesPanel },
+  { id: "resume", label: "Resume", Component: ResumePanel },
+  { id: "github", label: "GitHub", Component: GithubPanel },
+  { id: "contact", label: "Contact", Component: ContactPanel },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]["id"];
 
 export default function ExpeditionWorld() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const skipToContact = useRef(false);
+  const sectionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const detailHeadingRef = useRef<HTMLHeadingElement>(null);
   
+  const reducedMotion = useMotionPreference();
+  const [hireOpen, setHireOpen] = useState(false);
+
   // About is open on arrival — no click needed to see content.
-  const [activeSection, setActiveSection] = useState<string | null>("about");
+  const [activeSection, setActiveSection] = useState<SectionId>("about");
   const [roleIndex, setRoleIndex] = useState(0);
 
   // Dynamic Role Switcher
   useEffect(() => {
+    if (reducedMotion) return;
     const interval = setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % ROLES.length);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [reducedMotion]);
 
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
+    target: heroRef,
+    offset: ["start start", "end start"]
   });
 
   // Parallax for Hero Background
   const bgY = useTransform(scrollYProgress, [0, 0.5], ["0%", "30%"]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.46, 1], [1, 1, 0.83]);
 
-  // Handle Navigation Click
-  const handleNavClick = (sectionId: string) => {
-    if (activeSection === sectionId) return;
+  const scrollBehavior = reducedMotion ? "instant" : "smooth";
+
+  const handleNavClick = (sectionId: SectionId) => {
     setActiveSection(sectionId);
-    
-    // Smooth scroll to content section
-    if (contentRef.current) {
-      contentRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    detailHeadingRef.current?.focus({ preventScroll: true });
+    detailRef.current?.scrollIntoView({ behavior: scrollBehavior, block: "start" });
   };
 
-  const ActiveComponent = SECTIONS.find(s => s.id === activeSection)?.Component;
+  const showSectionGrid = (returnToCard = false) => {
+    const target = returnToCard
+      ? document.getElementById(`section-card-${activeSection}`)
+      : sectionHeadingRef.current;
+    target?.focus({ preventScroll: true });
+    const scrollTarget = returnToCard ? target : target?.closest("nav");
+    scrollTarget?.scrollIntoView({ behavior: scrollBehavior, block: returnToCard ? "nearest" : "start" });
+  };
+
+  const active = SECTIONS.find(section => section.id === activeSection) ?? SECTIONS[0];
+  const ActiveComponent = active.Component;
 
   return (
-    <main ref={containerRef} className="professional-portfolio">
+    <main className="professional-portfolio">
       
       {/* --- HERO / INTRO SECTION --- */}
-      <section className="hero-section">
+      <section ref={heroRef} className="hero-section">
         <motion.div 
           className="hero-background"
           style={{ 
             backgroundImage: "url('/assets/environment/basecamp.jpg')", // Keeping the cinematic BG, but styling it cleaner
-            y: bgY 
+            y: reducedMotion ? 0 : bgY
           }}
         />
+        <div className="hero-aurora" aria-hidden="true" />
         <div className="hero-overlay" />
 
         <motion.div 
           className="hero-content-wrapper"
-          style={{ opacity: heroOpacity }}
+          style={{ opacity: reducedMotion ? 1 : heroOpacity }}
         >
           <motion.div 
             className="profile-image-container"
@@ -89,19 +114,21 @@ export default function ExpeditionWorld() {
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
             <img src="/assets/profile.jpeg" alt="Guddu Mishra" className="profile-image" />
-            <div className="profile-glow" />
+            <div className="profile-glow" aria-hidden="true" />
+            <div className="portrait-orbits" aria-hidden="true"><i /><i /><i /></div>
 
             <motion.button
               type="button"
               className="hire-button"
-              onClick={() => handleNavClick("contact")}
+              onClick={() => setHireOpen(true)}
+              aria-haspopup="dialog"
               initial={{ opacity: 0, scale: 0.6, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ delay: 1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ scale: 1.06 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={reducedMotion ? undefined : { y: -3 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.96 }}
             >
-              <span aria-hidden="true">✦</span> HIRE ME
+              <span className="hire-button-mark" aria-hidden="true">✦</span> HIRE ME
             </motion.button>
           </motion.div>
 
@@ -155,76 +182,98 @@ export default function ExpeditionWorld() {
             />
           </motion.div>
 
-          <motion.div 
+          <motion.button
+            type="button"
             className="scroll-down-hint"
-            animate={{ y: [0, 10, 0] }}
+            aria-label="Explore portfolio sections"
+            animate={reducedMotion ? undefined : { y: [0, 10, 0] }}
             transition={{ repeat: Infinity, duration: 2 }}
-            onClick={() => handleNavClick("about")}
+            onClick={() => showSectionGrid()}
           >
-            <span>↓</span>
-          </motion.div>
+            <span aria-hidden="true">↓</span>
+          </motion.button>
         </motion.div>
       </section>
 
       {/* --- CONTENT SECTION --- */}
-      <section ref={contentRef} className="content-section">
-        
-        {/* Sticky Navigation */}
-        <nav className="portfolio-nav">
-          <div className="nav-container">
-            {SECTIONS.map((section, i) => (
-              <motion.button
+      <section className="content-section">
+
+        <nav
+          className="section-browser"
+          aria-labelledby="section-browser-heading"
+        >
+          <Stardust />
+          <h2 id="section-browser-heading" ref={sectionHeadingRef} tabIndex={-1}>Explore the portfolio</h2>
+          <div className="section-card-grid">
+            {SECTIONS.map(section => (
+              <button
+                type="button"
                 key={section.id}
-                className={`nav-button ${activeSection === section.id ? "active" : ""}`}
+                id={`section-card-${section.id}`}
+                className="section-card"
+                aria-pressed={activeSection === section.id}
+                aria-controls="portfolio-detail"
                 onClick={() => handleNavClick(section.id)}
-                initial={{ opacity: 0, y: -16, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{
-                  delay: 0.2 + i * 0.09,
-                  duration: 0.55,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
               >
-                <span className="nav-icon">{section.icon}</span>
-                <span className="nav-label">{section.label}</span>
-                {activeSection === section.id && (
-                  <motion.div layoutId="nav-indicator" className="nav-indicator" />
-                )}
-              </motion.button>
+                <img src={`/assets/sections/${section.id}.webp`} alt="" width={380} height={508} loading="lazy" decoding="async" />
+                <span className="section-card-frame" aria-hidden="true" />
+                <span>{section.label}</span>
+                <span className="section-card-arrow" aria-hidden="true">↗</span>
+              </button>
             ))}
           </div>
         </nav>
 
-        {/* Dynamic Content Area */}
-        <div className="content-display-area">
-          <AnimatePresence mode="wait">
-            {activeSection ? (
-              <motion.div
-                key={activeSection}
-                initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -20, filter: "blur(8px)" }}
-                transition={{ duration: 0.4 }}
-                className="content-panel-wrapper"
-              >
-                {ActiveComponent && <ActiveComponent />}
-              </motion.div>
-            ) : (
-              <motion.div 
-                className="empty-state"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-              >
-                <p>Select a section from the navigation menu.</p>
-              </motion.div>
-            )}
+        <div className="content-display-area" id="portfolio-detail" role="region" aria-labelledby="portfolio-detail-heading">
+          <div className="section-detail-header" ref={detailRef}>
+            <h2 id="portfolio-detail-heading" ref={detailHeadingRef} tabIndex={-1}>{active.label}</h2>
+            <button className="section-return" type="button" onClick={() => showSectionGrid(true)}>
+              <span aria-hidden="true">↑</span> All sections
+            </button>
+          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: reducedMotion ? 0 : 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.23 }}
+              className="content-panel-wrapper"
+            >
+              <ActiveComponent />
+            </motion.div>
           </AnimatePresence>
         </div>
 
       </section>
       
-      {/* Footer spacer */}
+      <section className="portfolio-finale" aria-labelledby="finale-heading">
+        <LightField />
+        <div className="finale-content">
+          <h2 id="finale-heading">Let’s build something together.</h2>
+          <p>Have a role, project, or collaboration in mind? I’d like to hear about it.</p>
+          <button className="finale-cta" type="button" onClick={() => handleNavClick("contact")}>
+            Get in touch <span aria-hidden="true">&nbsp;↗</span>
+          </button>
+        </div>
+      </section>
+
+      <AnimatePresence onExitComplete={() => {
+        if (skipToContact.current) {
+          skipToContact.current = false;
+          requestAnimationFrame(() => handleNavClick("contact"));
+        }
+      }}>
+        {hireOpen && (
+          <ContactCatch
+            onClose={() => setHireOpen(false)}
+            onSkip={() => {
+              skipToContact.current = true;
+              setHireOpen(false);
+            }}
+          />
+        )}
+      </AnimatePresence>
       <footer className="portfolio-footer">
         <p>© {new Date().getFullYear()} Guddu Mishra. All rights reserved.</p>
       </footer>

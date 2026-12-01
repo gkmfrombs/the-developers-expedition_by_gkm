@@ -5,6 +5,7 @@ export interface CertificateData {
   date: string;
   note?: string;
   image: string;
+  pdf?: string;
   /** Drives the card's aspect ratio so nothing is letterboxed. */
   orientation: "landscape" | "portrait";
   /** Intrinsic pixel size — reserves layout space before the image loads,
@@ -28,7 +29,29 @@ export interface CertificateCategory {
  * entry onto this array — the panel renders whatever is here, so no
  * component changes are needed.
  */
+export const FIZMAA_CERTIFICATE_PDF = "/assets/certificates/fizmaa-internship.pdf";
+
 const certificateCategories: CertificateCategory[] = [
+  {
+    id: "internships",
+    label: "INTERNSHIPS",
+    icon: "💼",
+    blurb: "Internship completion letters.",
+    items: [
+      {
+        id: "fizmaa-internship",
+        title: "Full Stack Development Internship",
+        issuer: "Fizmaa Event Booking India Private Limited",
+        date: "1 October 2026",
+        note: "Completed 1 July–1 October 2026.",
+        image: "/assets/certificates/fizmaa-internship.jpg",
+        pdf: FIZMAA_CERTIFICATE_PDF,
+        width: 1191,
+        height: 1684,
+        orientation: "portrait",
+      },
+    ],
+  },
   {
     id: "education",
     label: "EDUCATION",
